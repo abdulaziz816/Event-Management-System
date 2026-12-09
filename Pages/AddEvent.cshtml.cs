@@ -1,58 +1,35 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using WebProposal_Part1.Models;
+using Microsoft.Data.SqlClient;
+using System.Data;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Caching.Memory;
+namespace WebProposal_Part1.Pages;
 
-namespace WebProposal_Part1.Pages
+public class AddEventModel : PageModel
 {
-    public class AddEventModel : PageModel
+    private readonly Database db;
+    private readonly IMemoryCache cache;
+    public AddEventModel(Database db, IMemoryCache cache) {this.db=db;this.cache=cache;}
+    [BindProperty, Required, StringLength(100,MinimumLength=3)] public string Title {get;set;}="";
+    [BindProperty, Required, RegularExpression("^(Workshop|Seminar|Sports|Social)$")] public string Category {get;set;}="Workshop";
+    [BindProperty, Required] public DateTime? EventDate {get;set;}=DateTime.Now.AddDays(7);
+    [BindProperty, Required, StringLength(100)] public string Venue {get;set;}="";
+    [BindProperty, Range(1,500)] public int Capacity {get;set;}=20;
+    public string message="";
+    public IActionResult OnGet() { return HttpContext.Session.GetString("Role")=="Organizer" ? Page() : RedirectToPage("Login"); }
+    public IActionResult OnPost()
     {
-        public Event ev = new Event();
-        public string message = "";
-
-        public void OnGet()
+        if (HttpContext.Session.GetString("Role")!="Organizer") return RedirectToPage("Login");
+        if (EventDate.HasValue && EventDate.Value<=DateTime.Now) ModelState.AddModelError(nameof(EventDate),"Enter a future date.");
+        if (!ModelState.IsValid) return Page();
+        try
         {
-            ev.eventdate = DateTime.Now.AddDays(7);
+            db.Execute("INSERT dbo.Events(Title,Category,EventDate,Venue,Capacity) VALUES(@title,@category,@date,@venue,@capacity)",new SqlParameter("@title",Title.Trim()),new SqlParameter("@category",Category),new SqlParameter("@date",EventDate!.Value),new SqlParameter("@venue",Venue.Trim()),new SqlParameter("@capacity",Capacity));
+            cache.Remove("eventCount");
+            TempData["Message"]="Event added successfully.";
+            return RedirectToPage("Index");
         }
-
-        public IActionResult OnPost(Event ev)
-        {
-            this.ev = ev;
-
-            if (ev.eventdate < DateTime.Now)
-            {
-                ModelState.AddModelError("ev.eventdate", "The event date must be in the future.");
-            }
-
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
-
-            try
-
-            {
-                int newID = 1;
-
-
-                foreach (Event e in DataStore.events)
-
-                {
-                    if (e.eventID >= newID) newID = e.eventID + 1;
-                }
-
-                ev.eventID = newID;
-                DataStore.events.Add(ev);
-                return RedirectToPage("Index");
-
-            }
-
-            catch (Exception ex)
-
-            {
-                message = "Something went wrong while saving the event: " + ex.Message;
-                return Page();
-
-            }
-        }
+        catch(SqlException) {message="Could not save the event. Check the details and database connection.";return Page();}
     }
 }

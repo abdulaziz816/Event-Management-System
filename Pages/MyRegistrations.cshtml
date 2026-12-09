@@ -1,0 +1,14 @@
+@page
+@model MyRegistrationsModel
+@using System.Data
+@{ ViewData["Title"]="My Registrations"; }
+<h2>My Registrations</h2>
+@if(Model.message!=""){<div class="alert alert-danger">@Model.message</div>}
+@if(Model.registrations.Rows.Count==0 && Model.message==""){<p>You have no registrations.</p>}
+<div class="table-responsive"><table class="table"><thead><tr><th>Event</th><th>Date</th><th>Venue</th><th>Action</th></tr></thead><tbody>
+@foreach(DataRow r in Model.registrations.Rows)
+{
+    <tr><td>@r["Title"]</td><td>@(((DateTime)r["EventDate"]).ToString("dd MMM yyyy, hh:mm tt"))</td><td>@r["Venue"]</td>
+        <td><form method="post" asp-page-handler="Cancel" asp-route-id="@(r["RegistrationID"])"><button type="submit" class="btn btn-sm btn-danger">Cancel Registration</button></form></td></tr>
+}
+</tbody></table></div>

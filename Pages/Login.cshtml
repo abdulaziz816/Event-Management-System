@@ -1,0 +1,14 @@
+@page
+@model LoginModel
+@{ ViewData["Title"]="Login"; }
+<h2>Login</h2>
+@if(Model.message!=""){<div class="alert alert-danger">@Model.message</div>}
+<form method="post">
+    <input asp-for="EventId" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control" required maxlength="40" autocomplete="username" /></div>
+    <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" type="password" class="form-control" required maxlength="128" autocomplete="current-password" /></div>
+    <button class="btn btn-primary">Login</button>
+    <a asp-page="/CreateAccount" class="btn btn-outline-secondary">Create student account</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

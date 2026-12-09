@@ -1,56 +1,33 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using WebProposal_Part1.Models;
+using Microsoft.Data.SqlClient;
+using System.Data;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Caching.Memory;
+namespace WebProposal_Part1.Pages;
 
-namespace WebProposal_Part1.Pages
+public class AttendeesModel : PageModel
 {
-    public class AttendeesModel : PageModel
+    private readonly Database db;
+    public AttendeesModel(Database db){this.db=db;}
+    public DataTable events=new(), attendees=new();
+    [BindProperty(SupportsGet=true)] public int Id {get;set;}
+    [BindProperty(SupportsGet=true)] public bool ShowEmails {get;set;}
+    public string message="";
+    public IActionResult OnGet()
     {
-        public List<Event> eventList = new List<Event>();
-        public List<Registration> regList = new List<Registration>();
-        public Event? ev;
-        public bool showEmails = false;
-        public string message = "";
-
-        public void OnGet(int id, bool showEmails)
+        if(HttpContext.Session.GetString("Role")!="Organizer")return RedirectToPage("Login");
+        try
         {
-            eventList = DataStore.events;
-            this.showEmails = showEmails;
-
-            if (id == 0)
+            events=db.Select("SELECT EventID,Title FROM dbo.Events ORDER BY Title");
+            if(!ModelState.IsValid || Id<0){message="Select a valid event.";return Page();}
+            if(Id>0)
             {
-                return;
-            }
-
-            try
-            {
-                foreach (Event e in DataStore.events)
-                {
-                    if (e.eventID == id) ev = e;
-                }
-
-                if (ev == null)
-                {
-                    throw new Exception("Sorry, that event could not be found.");
-                }
-
-                foreach (Registration r in DataStore.registrations)
-                {
-                    if (r.eventID == id) regList.Add(r);
-                }
-            }
-            catch (Exception ex)
-            {
-                message = ex.Message;
+                if(!events.AsEnumerable().Any(r=>(int)r["EventID"]==Id)){message="Event not found.";return Page();}
+                attendees=db.Select("SELECT r.RegistrationID,s.StudentID,s.FullName,s.Email,r.RegistrationDate FROM dbo.Registrations r JOIN dbo.Students s ON r.StudentID=s.StudentID WHERE r.EventID=@id ORDER BY r.RegistrationDate",new SqlParameter("@id",Id));
             }
         }
-
-        public Student? findStudent(string stID)
-        {
-            foreach (Student s in DataStore.students)
-            {
-                if (s.stID == stID) return s;
-            }
-            return null;
-        }
+        catch(SqlException){message="Could not load attendees.";}
+        return Page();
     }
 }

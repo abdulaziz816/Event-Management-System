@@ -1,132 +1,66 @@
-﻿@page
+@page
 @model IndexModel
-@{
-    ViewData["Title"] = "Home page";
-}
-
+@using System.Data
+@{ ViewData["Title"]="Events"; }
 @section PageHeader {
-
-    <h1>Upcoming Events</h1>
+    <h1>Campus Events</h1>
     <p>Browse and register for events happening around campus.</p>
 }
-
-@if (Model.message != "")
-{
-    <div class="alert alert-danger">@Model.message</div>
-}
-
+@if (Model.message != "") { <div class="alert alert-danger">@Model.message</div> }
+<p class="text-muted">Total events (cached): @Model.totalEvents | Event page visits since startup: @Model.visits</p>
 <div class="row mb-3">
-
-    <div class="col-md-4">
-
-        <input type="text" id="searchBox" class="form-control" placeholder="Search by title..." />
-
+    <div class="col-md-5 mb-2"><input id="searchBox" class="form-control" placeholder="Search by title..." aria-label="Search by title" /></div>
+    <div class="col-md-7">
+        <form method="post" asp-page-handler="Preference" class="d-flex gap-2">
+            <select id="categoryFilter" name="category" class="form-select" aria-label="Category">
+                @foreach (var c in new[]{"All","Workshop","Seminar","Sports","Social"})
+                { <option value="@c" selected="@(Model.category==c)">@c</option> }
+            </select>
+            <button class="btn btn-outline-primary" type="submit">Remember filter</button>
+        </form>
     </div>
-
-    <div class="col-md-4">
-
-        <select id="categoryFilter" class="form-select">
-
-            <option value="All">All Categories</option>
-
-            @foreach (var c in Enum.GetValues(typeof(WebProposal_Part1.Models.EventCategory)))
-
-            {
-
-                <option value="@c">@c</option>
-
-            }
-
-        </select>
-
-    </div>
-
 </div>
-
 <p id="resultCount"></p>
-
-<table class="table">
-    <tr>
-        <th>Title</th>
-        <th>Category</th>
-        <th>Date</th>
-        <th>Venue</th>
-        <th>Places Left</th>
-        <th></th>
-    </tr>
-
-    @foreach (var e in Model.eventList)
-
-    {
-
-        <tr class="event-row" data-category="@e.category">
-
-            <td>@e.title</td>
-            <td>@e.category</td>
-            <td>@e.eventdate.ToString("dd MMM yyyy, hh:mm tt")</td>
-            <td>@e.venue</td>
-            <td>@e.getSpaces(WebProposal_Part1.Models.DataStore.countRegistrations(e.eventID))</td>
-
-            <td>
-
-                <a href="/Register?id=@e.eventID" class="btn btn-sm btn-primary">Register</a>
-
-                <a href="/Attendees?id=@e.eventID" class="btn btn-sm btn-outline-secondary">Attendees</a>
-                <form method="post" asp-page-handler="Delete" asp-route-id="@e.eventID" class="d-inline delete-form">
-
-                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-
-                </form>
-
-            </td>
-
-        </tr>
-    }
-</table>
-
-@section Scripts {
-
-    <script>
-
-        $(document).ready(function () {
-
-            function filterEvents() {
-                var search = $("#searchBox").val().toLowerCase();
-                var category = $("#categoryFilter").val();
-                var shown = 0;
-
-                $(".event-row").each(function () {
-                    var title = $(this).find("td:first").text().toLowerCase();
-                    var rowCategory = $(this).data("category");
-
-                    var matchSearch = title.includes(search);
-                    var matchCategory = (category === "All" || rowCategory === category);
-
-                    if (matchSearch && matchCategory) {
-
-                        $(this).fadeIn(200);
-                        shown++;
-
-                    } else {
-
-                        $(this).fadeOut(200);
-
-                    }
-
-                });
-
-                $("#resultCount").text(shown + " events found");
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Venue</th><th>Places Left</th><th>Actions</th></tr></thead>
+<tbody>
+@foreach (DataRow e in Model.events.Rows)
+{
+    int id=(int)e["EventID"];
+    <tr class="event-row" data-category="@(e["Category"])">
+        <td>@e["Title"]</td><td>@e["Category"]</td><td>@(((DateTime)e["EventDate"]).ToString("dd MMM yyyy, hh:mm tt"))</td><td>@e["Venue"]</td><td>@e["PlacesLeft"]</td>
+        <td>
+            @if (Model.HttpContext.Session.GetString("Role")!="Organizer")
+            { <a asp-page="/Register" asp-route-id="@id" class="btn btn-sm btn-primary">Register</a> }
+            @if (Model.HttpContext.Session.GetString("Role")=="Organizer")
+            {
+                <a asp-page="/Attendees" asp-route-id="@id" class="btn btn-sm btn-outline-secondary">Attendees</a>
+                <a asp-page="/EditEvent" asp-route-id="@id" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@id" class="d-inline delete-form"><button class="btn btn-sm btn-danger">Delete</button></form>
             }
-
-            $("#searchBox").on("keyup", filterEvents);
-            $("#categoryFilter").on("change", filterEvents);
-
-            $(".delete-form").on("submit", function () {
-                return confirm("Are you sure you want to delete?");
-            });
-
-            filterEvents();
-
+        </td>
+    </tr>
+}
+</tbody></table></div>
+@section Scripts {
+<script>
+$(function () {
+    function filterEvents() {
+        var search = $("#searchBox").val().toLowerCase();
+        var category = $("#categoryFilter").val();
+        var shown = 0;
+        $(".event-row").each(function () {
+            var match = $(this).find("td:first").text().toLowerCase().includes(search) &&
+                (category === "All" || $(this).data("category") === category);
+            $(this).stop(true,true).toggle(match);
+            if (match) shown++;
         });
-    </script>
+        $("#resultCount").text(shown + " events found");
+    }
+    $("#searchBox").on("input", filterEvents);
+    $("#categoryFilter").on("change", filterEvents);
+    $(".delete-form").on("submit", function () { return confirm("Delete this event and its registrations?"); });
+    filterEvents();
+});
+</script>
 }

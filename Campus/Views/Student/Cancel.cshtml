@@ -1,0 +1,8 @@
+@model Listing
+<h1>Cancel registration</h1>
+<form class="panel" method="post" asp-action="Cancel" asp-route-id="@Model.RegistrationID">
+    <h2>@Model.Title</h2>
+    <p>@Model.EventDate.ToString("dd MMM yyyy, HH:mm") &middot; @Model.Venue</p>
+    
+    <button name="confirm" value="true">Cancel registration</button> <a asp-action="Mine">Go back</a>
+</form>

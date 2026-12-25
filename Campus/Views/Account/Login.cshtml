@@ -1,0 +1,10 @@
+@model LoginForm
+<h1>Sign in</h1>
+<form class="panel" method="post" asp-action="Login">
+    <div asp-validation-summary="All"></div>
+    <label asp-for="Username">Username</label>
+    <input asp-for="Username" required maxlength="40" autocomplete="username" />
+    <label asp-for="Password">Password</label>
+    <input asp-for="Password" type="password" required maxlength="128" autocomplete="current-password" />
+    <button>Sign in</button> <a asp-action="CreateAccount">Create a student account</a>
+</form>

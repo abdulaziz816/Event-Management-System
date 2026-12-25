@@ -1,0 +1,29 @@
+@model Result
+<h1>Manage events</h1>
+<form class="search" asp-action="Search" method="get">
+    <input type="search" name="q" aria-label="Search events" value="@ViewBag.Query" placeholder="Title, category or venue" maxlength="100" />
+    <button>Search</button> <a asp-action="Search">Clear</a>
+</form>
+@if (Model.Message != null) { <p class="notice">@Model.Message</p> }
+@if (Model.Events.Count == 0) { <p>No events found.</p> }
+else
+{
+    <section><table>
+    <thead><tr><th>Event</th><th>Date and time</th><th>Venue</th><th>Places left</th><th>Manage</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Events)
+    {
+        <tr>
+            <td><b>@item.Title</b><span>@item.Category</span></td>
+            <td>@item.EventDate.ToString("dd MMM yyyy, HH:mm")</td>
+            <td>@item.Venue</td>
+            <td>@item.PlacesLeft / @item.Capacity</td>
+            <td>
+                <a asp-action="Attendees" asp-route-id="@item.EventID">Attendees</a>
+                <a asp-action="Edit" asp-route-id="@item.EventID">Edit</a>
+                <a class="danger" asp-action="Delete" asp-route-id="@item.EventID">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody></table></section>
+}

@@ -1,0 +1,8 @@
+@model Event
+<h1>Delete event</h1>
+<form class="panel" method="post" asp-action="Delete" asp-route-id="@Model.EventID">
+    <h2>@Model.Title</h2>
+    <p>@Model.EventDate.ToString("dd MMM yyyy, HH:mm") &middot; @Model.Venue</p>
+    <p>This also removes all registrations for this event (@ViewBag.Count).</p>
+    <button name="confirm" value="true">Delete event</button> <a asp-action="Search">Go back</a>
+</form>

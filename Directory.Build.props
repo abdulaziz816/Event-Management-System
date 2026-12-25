@@ -1,0 +1,6 @@
+<Project>
+  <!-- Keep the two root-level projects from including Phase 3 source and views. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'CampusEvents_Phase2' Or '$(MSBuildProjectName)' == 'WebProposal_Part1'">
+    <DefaultItemExcludes>$(DefaultItemExcludes);Campus/**;Remote/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

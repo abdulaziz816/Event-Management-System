@@ -1,0 +1,21 @@
+@model Result
+<h1>My registrations</h1>
+@if (Model.Message != null) { <p class="notice">@Model.Message</p> }
+@if (Model.Events.Count == 0) { <p>You have no registrations. <a asp-action="Search">Browse events</a></p> }
+else
+{
+    <section><table>
+    <thead><tr><th>Event</th><th>Date and time</th><th>Venue</th><th>Manage</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Events)
+    {
+        <tr>
+            <td><b>@item.Title</b><span>Registration #@item.RegistrationID</span></td>
+            <td>@item.EventDate.ToString("dd MMM yyyy, HH:mm")</td>
+            <td>@item.Venue</td>
+            <td><a asp-action="Change" asp-route-id="@item.RegistrationID">Change</a>
+                <a class="danger" asp-action="Cancel" asp-route-id="@item.RegistrationID">Cancel</a></td>
+        </tr>
+    }
+    </tbody></table></section>
+}

@@ -1,0 +1,8 @@
+@model Listing
+<h1>Confirm registration</h1>
+<form class="panel" method="post" asp-action="Register" asp-route-id="@Model.EventID">
+    <h2>@Model.Title</h2>
+    <p>@Model.EventDate.ToString("dd MMM yyyy, HH:mm") &middot; @Model.Venue</p>
+    
+    <button name="confirm" value="true">Confirm registration</button> <a asp-action="Search">Go back</a>
+</form>

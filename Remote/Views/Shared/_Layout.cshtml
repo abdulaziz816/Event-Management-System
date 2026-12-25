@@ -1,0 +1,29 @@
+@{ var role = Context.Session.GetString("Role"); }
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Events | SQU</title>
+    <link rel="stylesheet" href="/site.css" />
+</head>
+<body>
+<header><nav>
+    <strong>Campus Events</strong><small>Remote student portal</small>
+    @if (role != null)
+    {
+        <a asp-controller="@role" asp-action="Search">Events</a>
+        @if (role == "Student")
+        {
+            <a asp-controller="Student" asp-action="Mine">My registrations</a>
+        }
+        <form method="post" asp-controller="Account" asp-action="Logout"><button>Sign out</button></form>
+    }
+</nav></header>
+<main>
+    <div class="label">Sultan Qaboos University &nbsp; / &nbsp; @(role ?? "Campus portal")</div>
+    @if (TempData["Notice"] != null) { <p class="notice">@TempData["Notice"]</p> }
+    @RenderBody()
+</main>
+</body>
+</html>

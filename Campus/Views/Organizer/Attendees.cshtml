@@ -1,0 +1,12 @@
+@model List<Student>
+<h1>@ViewBag.Title</h1>
+<p>Registered students (@Model.Count)</p>
+<section><table>
+<thead><tr><th>Student ID</th><th>Name</th><th>Email</th></tr></thead>
+<tbody>
+@foreach (var item in Model)
+{
+    <tr><td>@item.StudentID</td><td>@item.FullName</td><td>@item.Email</td></tr>
+}
+</tbody></table></section>
+<p><a asp-action="Search">Back to events</a></p>
